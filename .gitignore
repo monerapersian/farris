@@ -6,3 +6,7 @@ static/
 media/
 .github/
 push.bat
+
+__pycache__/
+*.py[cod]
+*$py.class
