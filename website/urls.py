@@ -25,6 +25,7 @@ urlpatterns = [
     path('dashboard/login/', views.dashboard_login, name='dashboard_login'),
     path('dashboard/logout/', views.dashboard_logout, name='dashboard_logout'),
     path('dashboard/', views.dashboard_home, name='dashboard_home'),
+
     path("dashboard/products/", views.dashboard_products, name="dashboard_products"),
     path("dashboard/products/add/", views.dashboard_product_add, name="dashboard_product_add"),
     path("dashboard/products/delete/<int:product_id>/", views.dashboard_product_delete, name="dashboard_product_delete"),
@@ -47,7 +48,16 @@ urlpatterns = [
 
     path("dashboard/orders/", views.dashboard_orders, name="dashboard_orders"),
 
-    path("dashboard/agency-requests/", views.dashboard_agency_requests, name="dashboard_agency_requests"),
+    path(
+        "dashboard/agency-requests/",
+        views.dashboard_agency_requests,
+        name="dashboard_agency_requests",
+    ),
+    path(
+        "dashboard/agency-requests/<int:request_id>/contact-status/",
+        views.dashboard_agency_request_contact_status,
+        name="dashboard_agency_request_contact_status",
+    ),
 
     # path('dashboard/', views.dashboard, name="dashboard"),
     # path('dashboard/load/<str:section>/', views.load_dashboard_section, name="load_dashboard_section"),

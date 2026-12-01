@@ -1,111 +1,351 @@
 {% load static %}
 {% load jalali_tags %}
 {% load humanize %}
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>داشبورد مدیریت</title>
-  <link rel="icon" href="{% static 'img/farris-icon-or.png' %}" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- StylsLinks -->
-    <link href="{% static 'css/daisyUI-5.0.49.css' %}" rel="stylesheet" type="text/css" />
-    <link href="{% static 'css/style.css' %}" rel="stylesheet" type="text/css" />
+    <title>داشبورد مدیریت | فریس</title>
+
+    <link rel="icon" href="{% static 'img/farris-icon-or.png' %}" type="image/x-icon">
+
+    <link href="{% static 'css/daisyUI-5.0.49.css' %}" rel="stylesheet" type="text/css">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet" type="text/css">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
 
-  <!-- DaisyUI-JS -->
     <script src="{% static 'js/index.global.js' %}"></script>
-
-  <style>
-    /* کارت‌ها و سایدبار */
-    .dashboard-card { transition: all 0.2s; cursor: pointer; }
-    .dashboard-card:hover { transform: scale(1.05); }
-
-    /* فونت و spacing موبایل */
-    @media (max-width: 640px) {
-      body { font-size: 1rem; }
-      .dashboard-card { padding: 1.5rem; font-size: 1rem; }
-      .dashboard-card h3 { font-size: 1.25rem; }
-      .dashboard-card p { font-size: 1rem; }
-    }
-  </style>
 </head>
-<body class="bg-base-200 min-h-screen flex flex-col">
 
-  <!-- هدر -->
-  <header class="bg-primary text-white p-4 shadow-md flex justify-between items-center bg-[#1d5675]">
-    <h1 class="flex text-xl font-bold">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M21 9.5V12.5C21 14.9853 16.9706 17 12 17C7.02944 17 3 14.9853 3 12.5V9.5C3 11.9853 7.02944 14 12 14C16.9706 14 21 11.9853 21 9.5ZM3 14.5C3 16.9853 7.02944 19 12 19C16.9706 19 21 16.9853 21 14.5V17.5C21 19.9853 16.9706 22 12 22C7.02944 22 3 19.9853 3 17.5V14.5ZM12 12C7.02944 12 3 9.98528 3 7.5C3 5.01472 7.02944 3 12 3C16.9706 3 21 5.01472 21 7.5C21 9.98528 16.9706 12 12 12Z"></path></svg>
-      میز مدیریت فریس
-    </h1>
-    <a href="{% url 'dashboard_logout' %}" class="btn bg-[#fff] text-[#1d5675] p-2">
-      خروج
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M1.99805 21.0001V19.0001L3.99805 18.9999V4.83465C3.99805 4.35136 4.34367 3.93723 4.81916 3.85078L14.2907 2.12868C14.6167 2.0694 14.9291 2.28564 14.9884 2.61167C14.9948 2.64708 14.998 2.68301 14.998 2.719V3.9999L18.998 4.00007C19.5503 4.00007 19.998 4.44779 19.998 5.00007V18.9999L21.998 19.0001V21.0001H17.998V6.00007L14.998 5.9999V21.0001H1.99805ZM12.998 4.3965L5.99805 5.66923V19.0001H12.998V4.3965ZM11.998 11.0001V13.0001H9.99805V11.0001H11.998Z"></path></svg>
-    </a>
-  </header>
+<body class="min-h-screen bg-[#f3f6f9] text-[#263746]">
 
-  <div class="flex flex-1 overflow-hidden">
+    {% with current_url=request.resolver_match.url_name %}
 
-    <!-- سایدبار دسکتاپ -->
-    <aside class="bg-base-100 w-64 p-4 hidden md:flex flex-col shadow-inner">
-      <nav class="space-y-3">
-        <a href="{% url 'dashboard_products' %}" class="btn btn-block bg-[#e66700] text-[#fff] w-full text-right">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M21 13V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V13H2V11L3 6H21L22 11V13H21ZM5 13V19H19V13H5ZM4.03961 11H19.9604L19.3604 8H4.63961L4.03961 11ZM6 14H14V17H6V14ZM3 3H21V5H3V3Z"></path></svg>
-         محصولات
-        </a>
-        <a href="{% url 'dashboard_categories' %}" class="btn btn-block bg-[#e66700] text-[#fff] w-full text-right">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H14C14.5523 21 15 20.5523 15 20V15.2973L15.9995 19.9996C16.1143 20.5398 16.6454 20.8847 17.1856 20.7699L21.0982 19.9382C21.6384 19.8234 21.9832 19.2924 21.8684 18.7522L18.9576 5.0581C18.8428 4.51788 18.3118 4.17304 17.7716 4.28786L14.9927 4.87853C14.9328 4.38353 14.5112 4 14 4H10C10 3.44772 9.55228 3 9 3H4ZM10 6H13V14H10V6ZM10 19V16H13V19H10ZM8 5V15H5V5H8ZM8 17V19H5V17H8ZM17.3321 16.6496L19.2884 16.2338L19.7042 18.1898L17.7479 18.6057L17.3321 16.6496ZM16.9163 14.6933L15.253 6.86789L17.2092 6.45207L18.8726 14.2775L16.9163 14.6933Z"></path></svg>
-         دسته‌بندی‌ها
-        </a>
-        <a href="{% url 'dashboard_articles' %}" class="btn btn-block bg-[#e66700] text-[#fff] w-full text-right">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M2 4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4ZM4 5V19H20V5H4ZM6 7H12V13H6V7ZM8 9V11H10V9H8ZM14 9H18V7H14V9ZM18 13H14V11H18V13ZM6 15V17L18 17V15L6 15Z"></path></svg>
-           مقالات
-        </a>
-        <a href="{% url 'dashboard_courses' %}" class="btn btn-block bg-[#e66700] text-[#fff] w-full text-right">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M5.00488 9.00268C5.55717 9.00268 6.00488 9.45039 6.00488 10.0027C7.63965 10.0027 9.14352 10.5631 10.3349 11.5022L12.5049 11.5027C13.837 11.5027 15.0339 12.0815 15.8579 13.0014L19.0049 13.0027C20.9972 13.0027 22.7173 14.1679 23.521 15.8541C21.1562 18.9747 17.3268 21.0027 13.0049 21.0027C10.2142 21.0027 7.85466 20.3994 5.944 19.3447C5.80557 19.7283 5.43727 20.0027 5.00488 20.0027H2.00488C1.4526 20.0027 1.00488 19.555 1.00488 19.0027V10.0027C1.00488 9.45039 1.4526 9.00268 2.00488 9.00268H5.00488ZM6.00589 12.0027L6.00488 17.0238L6.05024 17.0572C7.84406 18.3176 10.183 19.0027 13.0049 19.0027C16.0089 19.0027 18.8035 17.847 20.84 15.8732L20.9729 15.7397L20.8537 15.6393C20.3897 15.2763 19.8205 15.051 19.2099 15.0096L19.0049 15.0027L16.8932 15.0017C16.9663 15.3236 17.0049 15.6586 17.0049 16.0027V17.0027H8.00488V15.0027L14.7949 15.0017L14.7605 14.9232C14.38 14.1296 13.593 13.568 12.6693 13.508L12.5049 13.5027L9.57547 13.5025C8.66823 12.5772 7.40412 12.003 6.00589 12.0027ZM4.00488 11.0027H3.00488V18.0027H4.00488V11.0027ZM13.6513 3.57806L14.0046 3.93183L14.3584 3.57806C15.3347 2.60175 16.9177 2.60175 17.894 3.57806C18.8703 4.55437 18.8703 6.13728 17.894 7.11359L14.0049 11.0027L10.1158 7.11359C9.13948 6.13728 9.13948 4.55437 10.1158 3.57806C11.0921 2.60175 12.675 2.60175 13.6513 3.57806ZM11.53 4.99227C11.3564 5.16584 11.3372 5.43526 11.4714 5.62938L11.5289 5.69831L14.0039 8.17368L16.4798 5.69938C16.6533 5.52581 16.6726 5.25639 16.5376 5.06152L16.4798 4.99227C16.3062 4.81871 16.0368 4.79942 15.8417 4.93457L15.7724 4.99249L14.0033 6.76111L12.236 4.9912L12.1679 4.93442C11.973 4.79942 11.7036 4.81871 11.53 4.99227Z"></path></svg>
-           آموزش‌ها
-        </a>
-        <a href="{% url 'dashboard_orders' %}" class="btn btn-block bg-[#e66700] text-[#fff] w-full text-right">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M9 6H15C15 4.34315 13.6569 3 12 3C10.3431 3 9 4.34315 9 6ZM7 6C7 3.23858 9.23858 1 12 1C14.7614 1 17 3.23858 17 6H20C20.5523 6 21 6.44772 21 7V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V7C3 6.44772 3.44772 6 4 6H7ZM5 8V20H19V8H5ZM9 10C9 11.6569 10.3431 13 12 13C13.6569 13 15 11.6569 15 10H17C17 12.7614 14.7614 15 12 15C9.23858 15 7 12.7614 7 10H9Z"></path></svg>
-         سفارشات
-        </a>
-        <a href="{% url 'dashboard_agency_requests' %}" class="btn btn-block bg-[#e66700] text-[#fff] w-full text-right">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11.8611 2.39057C12.8495 1.73163 14.1336 1.71797 15.1358 2.35573L19.291 4.99994H20.9998C21.5521 4.99994 21.9998 5.44766 21.9998 5.99994V14.9999C21.9998 15.5522 21.5521 15.9999 20.9998 15.9999H19.4801C19.5396 16.9472 19.0933 17.9102 18.1955 18.4489L13.1021 21.505C12.4591 21.8907 11.6609 21.8817 11.0314 21.4974C10.3311 22.1167 9.2531 22.1849 8.47104 21.5704L3.33028 17.5312C2.56387 16.9291 2.37006 15.9003 2.76579 15.0847C2.28248 14.7057 2 14.1254 2 13.5109V6C2 5.44772 2.44772 5 3 5H7.94693L11.8611 2.39057ZM4.17264 13.6452L4.86467 13.0397C6.09488 11.9632 7.96042 12.0698 9.06001 13.2794L11.7622 16.2518C12.6317 17.2083 12.7903 18.6135 12.1579 19.739L17.1665 16.7339C17.4479 16.5651 17.5497 16.2276 17.4448 15.9433L13.0177 9.74551C12.769 9.39736 12.3264 9.24598 11.9166 9.36892L9.43135 10.1145C8.37425 10.4316 7.22838 10.1427 6.44799 9.36235L6.15522 9.06958C5.58721 8.50157 5.44032 7.69318 5.67935 7H4V13.5109L4.17264 13.6452ZM14.0621 4.04306C13.728 3.83047 13.3 3.83502 12.9705 4.05467L7.56943 7.65537L7.8622 7.94814C8.12233 8.20827 8.50429 8.30456 8.85666 8.19885L11.3419 7.45327C12.5713 7.08445 13.8992 7.53859 14.6452 8.58303L18.5144 13.9999H19.9998V6.99994H19.291C18.9106 6.99994 18.5381 6.89148 18.2172 6.68727L14.0621 4.04306ZM6.18168 14.5448L4.56593 15.9586L9.70669 19.9978L10.4106 18.7659C10.6256 18.3897 10.5738 17.9178 10.2823 17.5971L7.58013 14.6247C7.2136 14.2215 6.59175 14.186 6.18168 14.5448Z"></path></svg>
-         درخواست‌ها
-       </a>
-      </nav>
-    </aside>
+    <div class="min-h-screen flex">
 
-    <!-- محتوای اصلی -->
-    <main class="flex-1 p-6 overflow-auto pb-12 mb-8">
-      {% block content %}{% endblock %}
-    </main>
-  </div>
+        <!-- Desktop Sidebar -->
+        <aside class="hidden md:flex md:flex-col w-64 lg:w-72 shrink-0 bg-[#173d52] text-white shadow-xl">
 
-  <!-- سایدبار موبایل (Bottom Nav) -->
-  <div class="fixed bottom-0 left-0 right-0 md:hidden bg-base-100 border-t shadow-inner z-50">
-    <div class="flex justify-around p-2">
-      <a href="{% url 'dashboard_products' %}" class="btn btn-square btn-ghost  text-lg">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M21 13V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V13H2V11L3 6H21L22 11V13H21ZM5 13V19H19V13H5ZM4.03961 11H19.9604L19.3604 8H4.63961L4.03961 11ZM6 14H14V17H6V14ZM3 3H21V5H3V3Z"></path></svg>
-      </a>
-      <a href="{% url 'dashboard_categories' %}" class="btn btn-square btn-ghost text-lg">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H14C14.5523 21 15 20.5523 15 20V15.2973L15.9995 19.9996C16.1143 20.5398 16.6454 20.8847 17.1856 20.7699L21.0982 19.9382C21.6384 19.8234 21.9832 19.2924 21.8684 18.7522L18.9576 5.0581C18.8428 4.51788 18.3118 4.17304 17.7716 4.28786L14.9927 4.87853C14.9328 4.38353 14.5112 4 14 4H10C10 3.44772 9.55228 3 9 3H4ZM10 6H13V14H10V6ZM10 19V16H13V19H10ZM8 5V15H5V5H8ZM8 17V19H5V17H8ZM17.3321 16.6496L19.2884 16.2338L19.7042 18.1898L17.7479 18.6057L17.3321 16.6496ZM16.9163 14.6933L15.253 6.86789L17.2092 6.45207L18.8726 14.2775L16.9163 14.6933Z"></path></svg>
-      </a>
-      <a href="{% url 'dashboard_articles' %}" class="btn btn-square btn-ghost text-lg">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M2 4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4ZM4 5V19H20V5H4ZM6 7H12V13H6V7ZM8 9V11H10V9H8ZM14 9H18V7H14V9ZM18 13H14V11H18V13ZM6 15V17L18 17V15L6 15Z"></path></svg>
-      </a>
-      <a href="{% url 'dashboard_courses' %}" class="btn btn-square btn-ghost text-lg">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M5.00488 9.00268C5.55717 9.00268 6.00488 9.45039 6.00488 10.0027C7.63965 10.0027 9.14352 10.5631 10.3349 11.5022L12.5049 11.5027C13.837 11.5027 15.0339 12.0815 15.8579 13.0014L19.0049 13.0027C20.9972 13.0027 22.7173 14.1679 23.521 15.8541C21.1562 18.9747 17.3268 21.0027 13.0049 21.0027C10.2142 21.0027 7.85466 20.3994 5.944 19.3447C5.80557 19.7283 5.43727 20.0027 5.00488 20.0027H2.00488C1.4526 20.0027 1.00488 19.555 1.00488 19.0027V10.0027C1.00488 9.45039 1.4526 9.00268 2.00488 9.00268H5.00488ZM6.00589 12.0027L6.00488 17.0238L6.05024 17.0572C7.84406 18.3176 10.183 19.0027 13.0049 19.0027C16.0089 19.0027 18.8035 17.847 20.84 15.8732L20.9729 15.7397L20.8537 15.6393C20.3897 15.2763 19.8205 15.051 19.2099 15.0096L19.0049 15.0027L16.8932 15.0017C16.9663 15.3236 17.0049 15.6586 17.0049 16.0027V17.0027H8.00488V15.0027L14.7949 15.0017L14.7605 14.9232C14.38 14.1296 13.593 13.568 12.6693 13.508L12.5049 13.5027L9.57547 13.5025C8.66823 12.5772 7.40412 12.003 6.00589 12.0027ZM4.00488 11.0027H3.00488V18.0027H4.00488V11.0027ZM13.6513 3.57806L14.0046 3.93183L14.3584 3.57806C15.3347 2.60175 16.9177 2.60175 17.894 3.57806C18.8703 4.55437 18.8703 6.13728 17.894 7.11359L14.0049 11.0027L10.1158 7.11359C9.13948 6.13728 9.13948 4.55437 10.1158 3.57806C11.0921 2.60175 12.675 2.60175 13.6513 3.57806ZM11.53 4.99227C11.3564 5.16584 11.3372 5.43526 11.4714 5.62938L11.5289 5.69831L14.0039 8.17368L16.4798 5.69938C16.6533 5.52581 16.6726 5.25639 16.5376 5.06152L16.4798 4.99227C16.3062 4.81871 16.0368 4.79942 15.8417 4.93457L15.7724 4.99249L14.0033 6.76111L12.236 4.9912L12.1679 4.93442C11.973 4.79942 11.7036 4.81871 11.53 4.99227Z"></path></svg>
-      </a>
-      <a href="{% url 'dashboard_orders' %}" class="btn btn-square btn-ghost text-lg">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M9 6H15C15 4.34315 13.6569 3 12 3C10.3431 3 9 4.34315 9 6ZM7 6C7 3.23858 9.23858 1 12 1C14.7614 1 17 3.23858 17 6H20C20.5523 6 21 6.44772 21 7V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V7C3 6.44772 3.44772 6 4 6H7ZM5 8V20H19V8H5ZM9 10C9 11.6569 10.3431 13 12 13C13.6569 13 15 11.6569 15 10H17C17 12.7614 14.7614 15 12 15C9.23858 15 7 12.7614 7 10H9Z"></path></svg>
-      </a>
-      <a href="{% url 'dashboard_agency_requests' %}" class="btn btn-square btn-ghost text-lg">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M11.8611 2.39057C12.8495 1.73163 14.1336 1.71797 15.1358 2.35573L19.291 4.99994H20.9998C21.5521 4.99994 21.9998 5.44766 21.9998 5.99994V14.9999C21.9998 15.5522 21.5521 15.9999 20.9998 15.9999H19.4801C19.5396 16.9472 19.0933 17.9102 18.1955 18.4489L13.1021 21.505C12.4591 21.8907 11.6609 21.8817 11.0314 21.4974C10.3311 22.1167 9.2531 22.1849 8.47104 21.5704L3.33028 17.5312C2.56387 16.9291 2.37006 15.9003 2.76579 15.0847C2.28248 14.7057 2 14.1254 2 13.5109V6C2 5.44772 2.44772 5 3 5H7.94693L11.8611 2.39057ZM4.17264 13.6452L4.86467 13.0397C6.09488 11.9632 7.96042 12.0698 9.06001 13.2794L11.7622 16.2518C12.6317 17.2083 12.7903 18.6135 12.1579 19.739L17.1665 16.7339C17.4479 16.5651 17.5497 16.2276 17.4448 15.9433L13.0177 9.74551C12.769 9.39736 12.3264 9.24598 11.9166 9.36892L9.43135 10.1145C8.37425 10.4316 7.22838 10.1427 6.44799 9.36235L6.15522 9.06958C5.58721 8.50157 5.44032 7.69318 5.67935 7H4V13.5109L4.17264 13.6452ZM14.0621 4.04306C13.728 3.83047 13.3 3.83502 12.9705 4.05467L7.56943 7.65537L7.8622 7.94814C8.12233 8.20827 8.50429 8.30456 8.85666 8.19885L11.3419 7.45327C12.5713 7.08445 13.8992 7.53859 14.6452 8.58303L18.5144 13.9999H19.9998V6.99994H19.291C18.9106 6.99994 18.5381 6.89148 18.2172 6.68727L14.0621 4.04306ZM6.18168 14.5448L4.56593 15.9586L9.70669 19.9978L10.4106 18.7659C10.6256 18.3897 10.5738 17.9178 10.2823 17.5971L7.58013 14.6247C7.2136 14.2215 6.59175 14.186 6.18168 14.5448Z"></path></svg>
-      </a>
+            <!-- Brand -->
+            <div class="px-6 py-7">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center shadow-inner">
+                        <img src="{% static 'img/farris-icon-or.png' %}" alt="Farris" class="w-8 h-8 object-contain">
+                    </div>
+
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight">فریس</h1>
+                        <p class="text-xs text-white/50 mt-1">سامانه مدیریت وب‌سایت</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mx-5 border-t border-white/10"></div>
+
+            <!-- Navigation -->
+            <div class="flex-1 px-4 py-6">
+
+                <p class="px-3 mb-4 text-[11px] font-bold text-white/40 tracking-wider">
+                    مدیریت محتوا
+                </p>
+
+                <nav class="space-y-2">
+
+                    <!-- Products -->
+                    <a href="{% url 'dashboard_products' %}"
+                       class="group flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200
+                       {% if current_url == 'dashboard_products' or current_url == 'dashboard_product_add' or current_url == 'dashboard_product_edit' or current_url == 'dashboard_product_delete' %}
+                       bg-[#e66700] text-white shadow-lg shadow-black/10
+                       {% else %}
+                       text-white/65 hover:bg-white/10 hover:text-white
+                       {% endif %}">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" class="shrink-0">
+                            <path d="M21 13V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V13H2V11L3 6H21L22 11V13H21ZM5 13V19H19V13H5ZM4.03961 11H19.9604L19.3604 8H4.63961L4.03961 11ZM6 14H14V17H6V14ZM3 3H21V5H3V3Z"></path>
+                        </svg>
+
+                        <span class="text-sm font-semibold">محصولات</span>
+
+                        {% if current_url == 'dashboard_products' or current_url == 'dashboard_product_add' or current_url == 'dashboard_product_edit' or current_url == 'dashboard_product_delete' %}
+                            <span class="mr-auto w-1.5 h-1.5 rounded-full bg-white"></span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Categories -->
+                    <a href="{% url 'dashboard_categories' %}"
+                       class="group flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200
+                       {% if current_url == 'dashboard_categories' or current_url == 'dashboard_category_add' or current_url == 'dashboard_category_edit' or current_url == 'dashboard_category_delete' %}
+                       bg-[#e66700] text-white shadow-lg shadow-black/10
+                       {% else %}
+                       text-white/65 hover:bg-white/10 hover:text-white
+                       {% endif %}">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" class="shrink-0">
+                            <path d="M4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H14C14.5523 21 15 20.5523 15 20V15.2973L15.9995 19.9996C16.1143 20.5398 16.6454 20.8847 17.1856 20.7699L21.0982 19.9382C21.6384 19.8234 21.9832 19.2924 21.8684 18.7522L18.9576 5.0581C18.8428 4.51788 18.3118 4.17304 17.7716 4.28786L14.9927 4.87853C14.9328 4.38353 14.5112 4 14 4H10C10 3.44772 9.55228 3 9 3H4ZM10 6H13V14H10V6ZM10 19V16H13V19H10ZM8 5V15H5V5H8ZM8 17V19H5V17H8ZM17.3321 16.6496L19.2884 16.2338L19.7042 18.1898L17.7479 18.6057L17.3321 16.6496ZM16.9163 14.6933L15.253 6.86789L17.2092 6.45207L18.8726 14.2775L16.9163 14.6933Z"></path>
+                        </svg>
+
+                        <span class="text-sm font-semibold">دسته‌بندی‌ها</span>
+
+                        {% if current_url == 'dashboard_categories' or current_url == 'dashboard_category_add' or current_url == 'dashboard_category_edit' %}
+                            <span class="mr-auto w-1.5 h-1.5 rounded-full bg-white"></span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Articles -->
+                    <a href="{% url 'dashboard_articles' %}"
+                       class="group flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200
+                       {% if current_url == 'dashboard_articles' or current_url == 'dashboard_article_add' or current_url == 'dashboard_article_edit' or current_url == 'dashboard_article_delete' %}
+                       bg-[#e66700] text-white shadow-lg shadow-black/10
+                       {% else %}
+                       text-white/65 hover:bg-white/10 hover:text-white
+                       {% endif %}">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" class="shrink-0">
+                            <path d="M2 4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4ZM4 5V19H20V5H4ZM6 7H12V13H6V7ZM8 9V11H10V9H8ZM14 9H18V7H14V9ZM18 13H14V11H18V13ZM6 15V17L18 17V15L6 15Z"></path>
+                        </svg>
+
+                        <span class="text-sm font-semibold">مقالات</span>
+
+                        {% if current_url == 'dashboard_articles' or current_url == 'dashboard_article_add' or current_url == 'dashboard_article_edit' %}
+                            <span class="mr-auto w-1.5 h-1.5 rounded-full bg-white"></span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Courses -->
+                    <a href="{% url 'dashboard_courses' %}"
+                       class="group flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200
+                       {% if current_url == 'dashboard_courses' or current_url == 'dashboard_course_add' or current_url == 'dashboard_course_edit' or current_url == 'dashboard_course_delete' %}
+                       bg-[#e66700] text-white shadow-lg shadow-black/10
+                       {% else %}
+                       text-white/65 hover:bg-white/10 hover:text-white
+                       {% endif %}">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" class="shrink-0">
+                            <path d="M5.00488 9.00268C5.55717 9.00268 6.00488 9.45039 6.00488 10.0027C7.63965 10.0027 9.14352 10.5631 10.3349 11.5022L12.5049 11.5027C13.837 11.5027 15.0339 12.0815 15.8579 13.0014L19.0049 13.0027C20.9972 13.0027 22.7173 14.1679 23.521 15.8541C21.1562 18.9747 17.3268 21.0027 13.0049 21.0027C10.2142 21.0027 7.85466 20.3994 5.944 19.3447C5.80557 19.7283 5.43727 20.0027 5.00488 20.0027H2.00488C1.4526 20.0027 1.00488 19.555 1.00488 19.0027V10.0027C1.00488 9.45039 1.4526 9.00268 2.00488 9.00268H5.00488ZM6.00589 12.0027L6.00488 17.0238L6.05024 17.0572C7.84406 18.3176 10.183 19.0027 13.0049 19.0027C16.0089 19.0027 18.8035 17.847 20.84 15.8732L20.9729 15.7397L20.8537 15.6393C20.3899 15.2761 19.8205 15.051 19.2099 15.0096L19.0049 15.0027L16.8932 15.0017C16.9663 15.3235 17.0049 15.6586 17.0049 16.0027V17.0027H8.00488V15.0027L14.7949 15.0017L14.7605 14.9232C14.38 14.1296 13.593 13.568 12.6693 13.508L12.5049 13.5027L9.57547 13.5025C8.66823 12.5772 7.40412 12.003 6.00589 12.0027ZM4.00488 11.0027H3.00488V18.0027H4.00488V11.0027ZM13.6513 3.57806L14.0046 3.93183L14.3584 3.57806C15.3347 2.60175 16.9177 2.60175 17.894 3.57806C18.8703 4.55437 18.8703 6.13728 17.894 7.11359L14.0049 11.0027L10.1158 7.11359C9.13948 6.13728 9.13948 4.55437 10.1158 3.57806C11.0921 2.60175 12.675 2.60175 13.6513 3.57806Z"></path>
+                        </svg>
+
+                        <span class="text-sm font-semibold">آموزش‌ها</span>
+
+                        {% if current_url == 'dashboard_courses' or current_url == 'dashboard_course_add' or current_url == 'dashboard_course_edit' %}
+                            <span class="mr-auto w-1.5 h-1.5 rounded-full bg-white"></span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Orders -->
+                    <a href="{% url 'dashboard_orders' %}"
+                       class="group flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200
+                       {% if current_url == 'dashboard_orders' %}
+                       bg-[#e66700] text-white shadow-lg shadow-black/10
+                       {% else %}
+                       text-white/65 hover:bg-white/10 hover:text-white
+                       {% endif %}">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" class="shrink-0">
+                            <path d="M9 6H15C15 4.34315 13.6569 3 12 3C10.3431 3 9 4.34315 9 6ZM7 6C7 3.23858 9.23858 1 12 1C14.7614 1 17 3.23858 17 6H20C20.5523 6 21 6.44772 21 7V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V7C3 6.44772 3.44772 6 4 6H7ZM5 8V20H19V8H5ZM9 10C9 11.6569 10.3431 13 12 13C13.6569 13 15 11.6569 15 10H17C17 12.7614 14.7614 15 12 15C9.23858 15 7 12.7614 7 10H9Z"></path>
+                        </svg>
+
+                        <span class="text-sm font-semibold">سفارشات</span>
+
+                        {% if current_url == 'dashboard_orders' %}
+                            <span class="mr-auto w-1.5 h-1.5 rounded-full bg-white"></span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Agency Requests -->
+                    <a href="{% url 'dashboard_agency_requests' %}"
+                       class="group flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200
+                       {% if current_url == 'dashboard_agency_requests' %}
+                       bg-[#e66700] text-white shadow-lg shadow-black/10
+                       {% else %}
+                       text-white/65 hover:bg-white/10 hover:text-white
+                       {% endif %}">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" class="shrink-0">
+                            <path d="M11.8611 2.39057C12.8495 1.73163 14.1336 1.71797 15.1358 2.35573L19.291 4.99994H20.9998C21.5521 4.99994 21.9998 5.44766 21.9998 5.99994V14.9999C21.9998 15.5522 21.5521 15.9999 20.9998 15.9999H19.4801C19.5396 16.9472 19.0933 17.9102 18.1955 18.4489L13.1021 21.505C12.4591 21.8907 11.6609 21.8817 11.0314 21.4974C10.3311 22.1167 9.2531 22.1849 8.47104 21.5704L3.33028 17.5312C2.56387 16.9291 2.37006 15.9003 2.76579 15.0847C2.28248 14.7057 2 14.1254 2 13.5109V6C2 5.44772 2.44772 5 3 5H7.94693L11.8611 2.39057ZM4.17264 13.6452L4.86467 13.0397C6.09488 11.9632 7.96042 12.0698 9.06001 13.2794L11.7622 16.2518C12.6317 17.2085 12.7903 18.6135 12.1579 19.739L17.1665 16.7339C17.4479 16.5651 17.5499 16.2276 17.4448 15.9433L13.0177 9.74551C12.769 9.39736 12.3264 9.24598 11.9166 9.36892L9.43135 10.1145C8.37425 10.4316 7.22838 10.1427 6.44799 9.36235L6.15522 9.06958C5.58721 8.50157 5.44032 7.69318 5.67935 7H4V13.5109L4.17264 13.6452ZM14.0621 4.04306C13.728 3.83047 13.3 3.83502 12.9705 4.05467L7.56943 7.65537L7.8622 7.94814C8.12233 8.20827 8.50429 8.30456 8.85666 8.19885L11.3419 7.45327C12.5713 7.08445 13.8992 7.53859 14.6452 8.58303L18.5144 13.9999H19.9998V6.99994H19.291C18.9106 6.99994 18.5381 6.89148 18.2172 6.68727L14.0621 4.04306Z"></path>
+                        </svg>
+
+                        <span class="text-sm font-semibold">درخواست‌های نمایندگی</span>
+
+                        {% if current_url == 'dashboard_agency_requests' %}
+                            <span class="mr-auto w-1.5 h-1.5 rounded-full bg-white"></span>
+                        {% endif %}
+                    </a>
+
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4">
+                <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+                                <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12ZM12 14C7.58172 14 4 17.5817 4 22H20C20 17.5817 16.4183 14 12 14Z"></path>
+                            </svg>
+                        </div>
+
+                        <div class="min-w-0">
+                            <p class="text-xs text-white/45 mb-1">حساب کاربری</p>
+                            <p class="text-sm font-bold text-white truncate">{{ request.user.username }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-xs text-white/50">وضعیت حساب</span>
+                        <span class="flex items-center gap-1.5 text-xs text-emerald-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            فعال
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Main Area -->
+        <div class="flex-1 min-w-0 flex flex-col">
+
+            <!-- Header -->
+            <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#e7edf1] shadow-sm">
+
+                <div class="min-h-[76px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+
+                    <div class="flex items-center gap-3">
+
+                        <!-- Mobile Brand -->
+                        <div class="md:hidden w-10 h-10 rounded-xl bg-[#173d52] flex items-center justify-center shrink-0">
+                            <img src="{% static 'img/farris-icon-or.png' %}" alt="فریس" class="w-7 h-7 object-contain">
+                        </div>
+
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-[#203c50]">
+                                میز مدیریت فریس
+                            </h2>
+                            <p class="hidden sm:block text-xs text-gray-400 mt-1">
+                                مدیریت و نظارت بر بخش‌های مختلف وب‌سایت
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="flex items-center gap-3">
+
+                        <div class="hidden sm:flex items-center gap-2 rounded-full bg-[#f0f7f4] px-3 py-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span class="text-xs font-medium text-emerald-700">پنل مدیریت فعال</span>
+                        </div>
+
+                        <div class="hidden sm:block h-9 w-px bg-gray-200"></div>
+
+                        <!-- <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-[#edf3f7] text-[#1d5675] flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                    <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12ZM12 14C7.58172 14 4 17.5817 4 22H20C20 17.5817 16.4183 14 12 14Z"></path>
+                                </svg>
+                            </div>
+
+                            <div class="hidden sm:block">
+                                <p class="text-sm font-bold text-[#263746]">{{ request.user.username }}</p>
+                                <p class="text-[11px] text-gray-400 mt-1">مدیر وب‌سایت</p>
+                            </div>
+                        </div> -->
+
+                        <a href="{% url 'dashboard_logout' %}"
+                           class="btn btn-sm sm:btn-md bg-[#fff4ee] hover:bg-[#ffe8dc] border-0 text-[#d65d1c] rounded-xl px-3 sm:px-4 shadow-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                                <path d="M1.99805 21.0001V19.0001L3.99805 18.9999V4.83465C3.99805 4.35136 4.34367 3.93723 4.81916 3.85078L14.2907 2.12868C14.6167 2.0694 14.9291 2.28564 14.9884 2.61167C14.9948 2.64708 14.998 2.68301 14.998 2.719V3.9999L18.998 4.00007C19.5503 4.00007 19.998 4.44779 19.998 5.00007V18.9999L21.998 19.0001H17.998V6.00007L14.998 5.9999V21.0001H1.99805ZM12.998 4.3965L5.99805 5.66923V19.0001H12.998V4.3965Z"></path>
+                            </svg>
+                            <span class="hidden sm:inline">خروج</span>
+                        </a>
+
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8">
+                <div class="max-w-[1600px] mx-auto">
+                    {% block content %}{% endblock %}
+                </div>
+            </main>
+
+        </div>
+
     </div>
-  </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-[#e7edf1] shadow-[0_-5px_20px_rgba(23,61,82,0.06)]">
+
+        <div class="grid grid-cols-6 gap-0 px-1 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
+
+            <!-- Products -->
+            <a href="{% url 'dashboard_products' %}"
+               class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors
+               {% if current_url == 'dashboard_products' or current_url == 'dashboard_product_add' or current_url == 'dashboard_product_edit' or current_url == 'dashboard_product_delete' %}text-[#e66700]{% else %}text-gray-400 hover:text-[#1d5675]{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                    <path d="M21 13V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V13H2V11L3 6H21L22 11V13H21ZM5 13V19H19V13H5ZM4.03961 11H19.9604L19.3604 8H4.63961L4.03961 11ZM6 14H14V17H6V14ZM3 3H21V5H3V3Z"></path>
+                </svg>
+                <span class="text-[10px] font-medium">محصولات</span>
+            </a>
+
+            <!-- Categories -->
+            <a href="{% url 'dashboard_categories' %}"
+               class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors
+               {% if current_url == 'dashboard_categories' or current_url == 'dashboard_category_add' or current_url == 'dashboard_category_edit' or current_url == 'dashboard_category_delete' %}text-[#e66700]{% else %}text-gray-400 hover:text-[#1d5675]{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                    <path d="M4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H14C14.5523 21 15 20.5523 15 20V15.2973L15.9995 19.9996C16.1143 20.5398 16.6454 20.8847 17.1856 20.7699L21.0982 19.9382C21.6384 19.8234 21.9832 19.2924 21.8684 18.7522L18.9576 5.0581C18.8428 4.51788 18.3118 4.17304 17.7716 4.28786L14.9927 4.87853C14.9328 4.38353 14.5112 4 14 4H10C10 3.44772 9.55228 3 9 3H4ZM10 6H13V14H10V6ZM10 19V16H13V19H10ZM8 5V15H5V5H8ZM8 17V19H5V17H8ZM17.3321 16.6496L19.2884 16.2338L19.7042 18.1898L17.7479 18.6057L17.3321 16.6496ZM16.9163 14.6933L15.253 6.86789L17.2092 6.45207L18.8726 14.2775L16.9163 14.6933Z"></path>
+                </svg>
+                <span class="text-[10px] font-medium">دسته‌ها</span>
+            </a>
+
+            <!-- Articles -->
+            <a href="{% url 'dashboard_articles' %}"
+               class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors
+               {% if current_url == 'dashboard_articles' or current_url == 'dashboard_article_add' or current_url == 'dashboard_article_edit' or current_url == 'dashboard_article_delete' %}text-[#e66700]{% else %}text-gray-400 hover:text-[#1d5675]{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                    <path d="M2 4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4ZM4 5V19H20V5H4ZM6 7H12V13H6V7ZM8 9V11H10V9H8ZM14 9H18V7H14V9ZM18 13H14V11H18V13ZM6 15V17L18 17V15L6 15Z"></path>
+                </svg>
+                <span class="text-[10px] font-medium">مقالات</span>
+            </a>
+
+            <!-- Courses -->
+            <a href="{% url 'dashboard_courses' %}"
+               class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors
+               {% if current_url == 'dashboard_courses' or current_url == 'dashboard_course_add' or current_url == 'dashboard_course_edit' or current_url == 'dashboard_course_delete' %}text-[#e66700]{% else %}text-gray-400 hover:text-[#1d5675]{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                    <path d="M5.00488 9.00268C5.55717 9.00268 6.00488 9.45039 6.00488 10.0027C7.63965 10.0027 9.14352 10.5631 10.3349 11.5022L12.5049 11.5027C13.837 11.5027 15.0339 12.0815 15.8579 13.0014L19.0049 13.0027C20.9972 13.0027 22.7173 14.1679 23.521 15.8541C21.1562 18.9747 17.3268 21.0027 13.0049 21.0027C10.2142 21.0027 7.85466 20.3994 5.944 19.3447C5.80557 19.7283 5.43727 20.0027 5.00488 20.0027H2.00488C1.4526 20.0027 1.00488 19.555 1.00488 19.0027V10.0027C1.00488 9.45039 1.4526 9.00268 2.00488 9.00268H5.00488ZM6.00589 12.0027L6.00488 17.0238L6.05024 17.0572C7.84406 18.3176 10.183 19.0027 13.0049 19.0027C16.0089 19.0027 18.8035 17.847 20.84 15.8732L20.9729 15.7397L20.8537 15.6393C20.3899 15.2761 19.8205 15.051 19.2099 15.0096L19.0049 15.0027L16.8932 15.0017C16.9663 15.3235 17.0049 15.6586 17.0049 16.0027V17.0027H8.00488V15.0027L14.7949 15.0017L14.7605 14.9232C14.38 14.1296 13.593 13.568 12.6693 13.508L12.5049 13.5027L9.57547 13.5025C8.66823 12.5772 7.40412 12.003 6.00589 12.0027ZM4.00488 11.0027H3.00488V18.0027H4.00488V11.0027ZM13.6513 3.57806L14.0046 3.93183L14.3584 3.57806C15.3347 2.60175 16.9177 2.60175 17.894 3.57806C18.8703 4.55437 18.8703 6.13728 17.894 7.11359L14.0049 11.0027L10.1158 7.11359C9.13948 6.13728 9.13948 4.55437 10.1158 3.57806C11.0921 2.60175 12.675 2.60175 13.6513 3.57806Z"></path>
+                </svg>
+                <span class="text-[10px] font-medium">آموزش‌ها</span>
+            </a>
+
+            <!-- Orders -->
+            <a href="{% url 'dashboard_orders' %}"
+               class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors
+               {% if current_url == 'dashboard_orders' %}text-[#e66700]{% else %}text-gray-400 hover:text-[#1d5675]{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                    <path d="M9 6H15C15 4.34315 13.6569 3 12 3C10.3431 3 9 4.34315 9 6ZM7 6C7 3.23858 9.23858 1 12 1C14.7614 1 17 3.23858 17 6H20C20.5523 6 21 6.44772 21 7V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V7C3 6.44772 3.44772 6 4 6H7ZM5 8V20H19V8H5ZM9 10C9 11.6569 10.3431 13 12 13C13.6569 13 15 11.6569 15 10H17C17 12.7614 14.7614 15 12 15C9.23858 15 7 12.7614 7 10H9Z"></path>
+                </svg>
+                <span class="text-[10px] font-medium">سفارشات</span>
+            </a>
+
+            <!-- Agency Requests -->
+            <a href="{% url 'dashboard_agency_requests' %}"
+               class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors
+               {% if current_url == 'dashboard_agency_requests' %}text-[#e66700]{% else %}text-gray-400 hover:text-[#1d5675]{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                    <path d="M11.8611 2.39057C12.8495 1.73163 14.1336 1.71797 15.1358 2.35573L19.291 4.99994H20.9998C21.5521 4.99994 21.9998 5.44766 21.9998 5.99994V14.9999C21.9998 15.5522 21.5521 15.9999 20.9998 15.9999H19.4801C19.5396 16.9472 19.0933 17.9102 18.1955 18.4489L13.1021 21.505C12.4591 21.8907 11.6609 21.8817 11.0314 21.4974C10.3311 22.1167 9.2531 22.1849 8.47104 21.5704L3.33028 17.5312C2.56387 16.9291 2.37006 15.9003 2.76579 15.0847C2.28248 14.7057 2 14.1254 2 13.5109V6C2 5.44772 2.44772 5 3 5H7.94693L11.8611 2.39057ZM4.17264 13.6452L4.86467 13.0397C6.09488 11.9632 7.96042 12.0698 9.06001 13.2794L11.7622 16.2518C12.6317 17.2085 12.7903 18.6135 12.1579 19.739L17.1665 16.7339C17.4479 16.5651 17.5499 16.2276 17.4448 15.9433L13.0177 9.74551C12.769 9.39736 12.3264 9.24598 11.9166 9.36892L9.43135 10.1145C8.37425 10.4316 7.22838 10.1427 6.44799 9.36235L6.15522 9.06958C5.58721 8.50157 5.44032 7.69318 5.67935 7H4V13.5109L4.17264 13.6452ZM14.0621 4.04306C13.7281 3.83047 13.3 3.83502 12.9705 4.05467L7.56943 7.65537L7.8622 7.94814C8.12233 8.20827 8.50429 8.30456 8.85666 8.19885L11.3419 7.45327C12.5713 7.08445 13.8992 7.53859 14.6452 8.58303L18.5144 13.9999H19.9998V6.99994H19.291C18.9106 6.99994 18.5381 6.89148 18.2172 6.68727L14.0621 4.04306Z"></path>
+                </svg>
+                <span class="text-[10px] font-medium">نمایندگی</span>
+            </a>
+
+        </div>
+    </nav>
+
+    {% endwith %}
 
 </body>
 </html>

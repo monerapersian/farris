@@ -1,81 +1,179 @@
 {% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}مدیریت دسته‌بندی‌ها{% endblock %}
+
 {% block content %}
-<div class="flex items-center justify-between mb-6">
-  <h1 class="flex gap-2 text-2xl font-bold">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H14C14.5523 21 15 20.5523 15 20V15.2973L15.9995 19.9996C16.1143 20.5398 16.6454 20.8847 17.1856 20.7699L21.0982 19.9382C21.6384 19.8234 21.9832 19.2924 21.8684 18.7522L18.9576 5.0581C18.8428 4.51788 18.3118 4.17304 17.7716 4.28786L14.9927 4.87853C14.9328 4.38353 14.5112 4 14 4H10C10 3.44772 9.55228 3 9 3H4ZM10 6H13V14H10V6ZM10 19V16H13V19H10ZM8 5V15H5V5H8ZM8 17V19H5V17H8ZM17.3321 16.6496L19.2884 16.2338L19.7042 18.1898L17.7479 18.6057L17.3321 16.6496ZM16.9163 14.6933L15.253 6.86789L17.2092 6.45207L18.8726 14.2775L16.9163 14.6933Z"></path></svg>
-   دسته‌بندی‌ها
-  </h1>
-  <a href="{% url 'dashboard_category_add' %}" class="btn bg-[#e66700] text-[#fff]">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 1V4H1V6H4V9H6V6H9V4H6V1H4ZM3 20.0066V11H5V19H13V14C13 13.45 13.45 13 14 13L19 12.999V5H11V3H20.0066C20.5552 3 21 3.45576 21 4.00247V15L15 20.996L4.00221 21C3.4487 21 3 20.5551 3 20.0066ZM18.171 14.999L15 15V18.169L18.171 14.999Z"></path></svg>
-    افزودن دسته‌بندی
-  </a>
-</div>
 
-<div class="overflow-x-auto bg-base-100 shadow rounded-xl">
-  <table class="table">
-    <thead>
-      <tr>
-        <th>ردیف</th>
-        <th>نام دسته‌بندی</th>
-        <th>نامک (Slug)</th>
-        <th>عملیات</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for category in page_obj %}
-      <tr>
-        <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
-        <td>{{ category.name }}</td>
-        <td>{{ category.slug }}</td>
-        <td class="flex gap-2">
-          <a href="{% url 'dashboard_category_edit' category.id %}" class="btn btn-sm btn-warning">ویرایش</a>
-          <button onclick="openDeleteCategoryModal('{{ category.id }}', '{{ category.name }}')" class="btn btn-sm btn-error">حذف</button>
-        </td>
-      </tr>
-      {% empty %}
-      <tr>
-        <td colspan="4" class="text-center text-gray-500">هیچ دسته‌بندی ثبت نشده است.</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+<div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173d52]/10 text-[#173d52]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="25" height="25" fill="currentColor">
+                <path d="M4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H14C14.5523 21 15 20.5523 15 20V15.2973L15.9995 19.9996C16.1143 20.5398 16.6454 20.8847 17.1856 20.7699L21.0982 19.9382C21.6384 19.8234 21.9832 19.2924 21.8684 18.7522L18.9576 5.0581C18.8428 4.51788 18.3118 4.17304 17.7716 4.28786L14.9927 4.87853C14.9328 4.38353 14.5112 4 14 4H10C10 3.44772 9.55228 3 9 3H4ZM10 6H13V14H10V6ZM10 19V16H13V19H10ZM8 5V15H5V5H8ZM8 17V19H5V17H8ZM17.3321 16.6496L19.2884 16.2338L19.7042 18.1898L17.7479 18.6057L17.3321 16.6496ZM16.9163 14.6933L15.253 6.86789L17.2092 6.45207L18.8726 14.2775L16.9163 14.6933Z"/>
+            </svg>
+        </div>
 
-<!-- Pagination -->
-<div class="mt-6 flex justify-center">
-  {% include "dashboard/partials/pagination.html" with page_obj=page_obj %}
-</div>
-
-<!-- Modal حذف دسته‌بندی -->
-<dialog id="deleteCategoryModal" class="modal">
-  <div class="modal-box">
-    <h3 class="font-bold text-lg text-error">⚠️ تأیید حذف</h3>
-    <p class="py-4" id="deleteCategoryMessage">آیا از حذف این دسته‌بندی مطمئن هستید؟</p>
-
-    <div class="modal-action">
-      <form method="post" id="deleteCategoryForm">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-error">بله، حذف شود</button>
-      </form>
-      <button type="button" class="btn" onclick="closeDeleteCategoryModal()">انصراف</button>
+        <div>
+            <h1 class="text-2xl font-extrabold text-[#173d52]">مدیریت دسته‌بندی‌ها</h1>
+            <p class="mt-1 text-sm text-gray-500">مشاهده و مدیریت دسته‌بندی محصولات</p>
+        </div>
     </div>
-  </div>
+
+    <a href="{% url 'dashboard_category_add' %}"
+       class="btn h-12 border-0 bg-[#e66700] px-5 text-white shadow-sm hover:bg-[#cf5c00]">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+            <path d="M4 1V4H1V6H4V9H6V6H9V4H6V1H4ZM3 20.0066V11H5V19H13V14C13 13.45 13.45 13 14 13L19 12.999V5H11V3H20.0066C20.5552 3 21 3.45576 21 4.00247V15L15 20.996L4.00221 21C3.4487 21 3 20.5551 3 20.0066ZM18.171 14.999L15 15V18.169L18.171 14.999Z"/>
+        </svg>
+        افزودن دسته‌بندی
+    </a>
+</div>
+
+<div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+
+    <div class="flex flex-col gap-2 border-b border-gray-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-[#e66700]"></span>
+            <h2 class="font-bold text-[#173d52]">فهرست دسته‌بندی‌ها</h2>
+        </div>
+
+        <span class="text-xs text-gray-400">مدیریت نام و نامک دسته‌بندی‌ها</span>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="table w-full">
+            <thead>
+                <tr class="border-b border-gray-100 bg-gray-50 text-sm text-gray-500">
+                    <th class="w-20 py-4 text-center font-semibold">ردیف</th>
+                    <th class="min-w-[180px] py-4 font-semibold">نام دسته‌بندی</th>
+                    <th class="min-w-[180px] py-4 font-semibold">نامک (Slug)</th>
+                    <th class="w-44 py-4 text-center font-semibold">عملیات</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for category in page_obj %}
+                <tr class="border-b border-gray-100 transition-colors last:border-0 hover:bg-gray-50/80">
+                    <td class="text-center text-sm font-medium text-gray-400">
+                        {{ forloop.counter0|add:page_obj.start_index }}
+                    </td>
+
+                    <td class="py-4">
+                        <div class="font-semibold text-gray-800">
+                            {{ category.name }}
+                        </div>
+                    </td>
+
+                    <td class="py-4">
+                        <span class="inline-block rounded-lg bg-gray-100 px-3 py-1.5 text-sm text-gray-500" dir="ltr">
+                            {{ category.slug }}
+                        </span>
+                    </td>
+
+                    <td class="py-4">
+                        <div class="flex items-center justify-center gap-2">
+                            <a href="{% url 'dashboard_category_edit' category.id %}"
+                               class="btn btn-sm h-9 min-h-9 border border-[#173d52]/15 bg-[#173d52]/5 px-3 text-[#173d52] hover:border-[#173d52] hover:bg-[#173d52] hover:text-white">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/>
+                                </svg>
+                                ویرایش
+                            </a>
+
+                            <button type="button"
+                                    onclick="openDeleteCategoryModal('{{ category.id }}', '{{ category.name|escapejs }}')"
+                                    class="btn btn-sm h-9 min-h-9 border border-red-100 bg-red-50 px-3 text-red-600 hover:border-red-600 hover:bg-red-600 hover:text-white">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/>
+                                </svg>
+                                حذف
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="py-16 text-center">
+                        <div class="mx-auto flex max-w-sm flex-col items-center">
+                            <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100 text-gray-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
+                                    <path d="M4 3C3.44772 3 3 3.44772 3 4V20C3 20.5523 3.44772 21 4 21H14C14.5523 21 15 20.5523 15 20V15.2973L15.9995 19.9996C16.1143 20.5398 16.6454 20.8847 17.1856 20.7699L21.0982 19.9382C21.6384 19.8234 21.9832 19.2924 21.8684 18.7522L18.9576 5.0581C18.8428 4.51788 18.3118 4.17304 17.7716 4.28786L14.9927 4.87853C14.9328 4.38353 14.5112 4 14 4H10C10 3.44772 9.55228 3 9 3H4ZM10 6H13V14H10V6ZM10 19V16H13V19H10ZM8 5V15H5V5H8ZM8 17V19H5V17H8ZM17.3321 16.6496L19.2884 16.2338L19.7042 18.1898L17.7479 18.6057L17.3321 16.6496ZM16.9163 14.6933L15.253 6.86789L17.2092 6.45207L18.8726 14.2775L16.9163 14.6933Z"/>
+                                </svg>
+                            </div>
+                            <p class="font-bold text-gray-700">هنوز دسته‌بندی‌ای ثبت نشده است</p>
+                            <p class="mt-2 text-sm text-gray-400">برای شروع، اولین دسته‌بندی را اضافه کنید.</p>
+                            <a href="{% url 'dashboard_category_add' %}"
+                               class="btn btn-sm mt-5 border-0 bg-[#e66700] text-white hover:bg-[#cf5c00]">
+                                افزودن دسته‌بندی
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-6 flex justify-center">
+    {% include "dashboard/partials/pagination.html" with page_obj=page_obj %}
+</div>
+
+<!-- Delete Confirmation Modal -->
+<dialog id="deleteCategoryModal" class="modal">
+    <div class="modal-box max-w-md rounded-2xl p-6">
+        <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                    <path d="M12 2 1 21h22L12 2Zm0 5 1 8h-2l1-8Zm0 11a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-lg font-extrabold text-gray-800">تأیید حذف دسته‌بندی</h3>
+                <p class="mt-1 text-xs text-gray-400">این عملیات قابل بازگشت نیست.</p>
+            </div>
+        </div>
+
+        <p class="my-6 text-sm leading-7 text-gray-600" id="deleteCategoryMessage">
+            آیا از حذف این دسته‌بندی مطمئن هستید؟
+        </p>
+
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button"
+                    onclick="closeDeleteCategoryModal()"
+                    class="btn border-gray-200 bg-white text-gray-600 hover:bg-gray-50">
+                انصراف
+            </button>
+
+            <form method="post" id="deleteCategoryForm">
+                {% csrf_token %}
+                <button type="submit" class="btn w-full border-0 bg-red-600 text-white hover:bg-red-700 sm:w-auto">
+                    بله، حذف شود
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <form method="dialog" class="modal-backdrop">
+        <button>بستن</button>
+    </form>
 </dialog>
 
 <script>
-  function openDeleteCategoryModal(id, name) {
-    const modal = document.getElementById("deleteCategoryModal");
-    const form = document.getElementById("deleteCategoryForm");
-    const msg = document.getElementById("deleteCategoryMessage");
+    function openDeleteCategoryModal(id, name) {
+        const modal = document.getElementById("deleteCategoryModal");
+        const form = document.getElementById("deleteCategoryForm");
+        const message = document.getElementById("deleteCategoryMessage");
 
-    msg.innerHTML = `شما در حال حذف دسته‌بندی <b class="text-error">«${name}»</b> هستید. آیا مطمئن هستید؟`;
-    form.action = `/dashboard/categories/delete/${id}/`;
-    modal.showModal();
-  }
+        message.textContent = `شما در حال حذف دسته‌بندی «${name}» هستید. آیا مطمئن هستید؟`;
 
-  function closeDeleteCategoryModal() {
-    document.getElementById("deleteCategoryModal").close();
-  }
+        form.action = `/dashboard/categories/delete/${id}/`;
+
+        modal.showModal();
+    }
+
+    function closeDeleteCategoryModal() {
+        document.getElementById("deleteCategoryModal").close();
+    }
 </script>
 
 {% endblock %}

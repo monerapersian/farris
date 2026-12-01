@@ -15,7 +15,11 @@ from django.core.files.base import ContentFile
 from django.urls import reverse
 from django.views.decorators.cache import cache_page
 import traceback
-from .models import Category, Product, Article, Course, Order, OrderItem, AgencyRequest
+from .models import Category, Product, Article, Course, Order, OrderItem, AgencyRequest, PageView
+
+from django.db.models import Count
+from django.utils import timezone
+from datetime import datetime, timedelta
 
 # MERCHANT_ID = "34e4ca8c-11fe-4bb5-a897-9f73d78f4dac"
 # ZARINPAL_REQUEST_URL = "https://sandbox.zarinpal.com/pg/v4/payment/request.json"
@@ -431,7 +435,68 @@ def dashboard_login(request):
 
 @login_required(login_url='dashboard_login')
 def dashboard_home(request):
-    return render(request, 'dashboard/dashboard.html')
+    today = timezone.localdate()
+    now = timezone.now()
+
+    period = request.GET.get("period", "this_month")
+
+    if period == "today":
+        start_date = today
+        end_date = today + timedelta(days=1)
+
+    elif period == "last_7_days":
+        start_date = today - timedelta(days=6)
+        end_date = today + timedelta(days=1)
+
+    elif period == "last_month":
+        current_month_start = today.replace(day=1)
+        end_date = current_month_start
+        start_date = (current_month_start - timedelta(days=1)).replace(day=1)
+
+    else:
+        period = "this_month"
+        start_date = today.replace(day=1)
+
+        if today.month == 12:
+            end_date = today.replace(year=today.year + 1, month=1, day=1)
+        else:
+            end_date = today.replace(month=today.month + 1, day=1)
+
+    start_datetime = timezone.make_aware(
+        datetime.combine(start_date, datetime.min.time())
+    )
+
+    end_datetime = timezone.make_aware(
+        datetime.combine(end_date, datetime.min.time())
+    )
+
+    visits = PageView.objects.filter(
+        created_at__gte=start_datetime,
+        created_at__lt=end_datetime,
+    )
+
+    visit_stats = visits.aggregate(
+        total=Count("id"),
+    )
+
+    product_views = visits.filter(
+        page_type=PageView.PageType.PRODUCTS
+    ).count()
+
+    article_views = visits.filter(
+        page_type=PageView.PageType.ARTICLES
+    ).count()
+
+    context = {
+        "period": period,
+        "total_views": visit_stats["total"],
+        "product_views": product_views,
+        "article_views": article_views,
+        "start_date": start_date,
+        "end_date": end_date,
+    }
+
+    return render(request, "dashboard/dashboard.html", context)
 
 
 def dashboard_logout(request):
@@ -1097,15 +1162,40 @@ def dashboard_orders(request):
 
     return render(request, "dashboard/sections/orders.html", {"page_obj": page_obj})
 
-
 @login_required(login_url="dashboard_login")
 def dashboard_agency_requests(request):
     requests_list = AgencyRequest.objects.all().order_by("-created_at")
-    paginator = Paginator(requests_list, 10)  # هر صفحه ۱۰ درخواست
+
+    paginator = Paginator(requests_list, 10)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 
-    return render(request, "dashboard/sections/agency_requests.html", {"page_obj": page_obj})
+    return render(
+        request,
+        "dashboard/sections/agency_requests.html",
+        {"page_obj": page_obj}
+    )
+
+@login_required(login_url="dashboard_login")
+@require_POST
+def dashboard_agency_request_contact_status(request, request_id):
+    agency_request = get_object_or_404(AgencyRequest, id=request_id)
+
+    contacted = request.POST.get("contacted")
+
+    if contacted not in ("true", "false"):
+        return JsonResponse(
+            {"success": False, "message": "وضعیت ارسال‌شده معتبر نیست."},
+            status=400
+        )
+
+    agency_request.contacted = contacted == "true"
+    agency_request.save(update_fields=["contacted"])
+
+    return JsonResponse({
+        "success": True,
+        "contacted": agency_request.contacted
+    })
 
 
 CACHE_TIME = 60 * 30  # 30 دقیقه

@@ -1,75 +1,177 @@
 {% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}ویرایش محصول{% endblock %}
+
 {% block content %}
 
-<div class="max-w-3xl mx-auto bg-base-100 shadow-lg rounded-2xl p-8 mt-10">
-  <h2 class="text-2xl font-bold mb-6">✏️ ویرایش محصول</h2>
+<div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173d52]/10 text-[#173d52]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="25" height="25" fill="currentColor">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75-11.06 11.06ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/>
+            </svg>
+        </div>
 
-  <form method="post" enctype="multipart/form-data" class="space-y-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-[#173d52]">ویرایش محصول</h1>
+            <p class="mt-1 text-sm text-gray-500">اطلاعات محصول را بررسی و اصلاح کنید.</p>
+        </div>
+    </div>
+
+    <a href="{% url 'dashboard_products' %}"
+       class="btn border border-gray-200 bg-white text-gray-600 hover:border-[#173d52] hover:bg-[#173d52] hover:text-white">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z"/>
+        </svg>
+        بازگشت به محصولات
+    </a>
+</div>
+
+<form method="post" enctype="multipart/form-data"
+      class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
     {% csrf_token %}
 
-    <!-- عنوان -->
-    <div class="form-control">
-      <label class="label"><span class="label-text">عنوان محصول</span></label>
-      <input type="text" name="title" class="input input-bordered w-full" value="{{ product.title }}">
+    <div class="border-b border-gray-100 px-5 py-5 sm:px-7">
+        <div class="flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-[#e66700]"></span>
+            <h2 class="font-bold text-[#173d52]">اطلاعات محصول</h2>
+        </div>
+        <p class="mt-1 text-xs text-gray-400">تغییرات موردنظر را در اطلاعات محصول اعمال کنید.</p>
     </div>
 
-    <!-- نامک -->
-    <div class="form-control">
-      <label class="label"><span class="label-text">نامک (Slug)</span></label>
-      <input type="text" name="slug" class="input input-bordered w-full" value="{{ product.slug }}">
+    <div class="space-y-6 p-5 sm:p-7">
+
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+            <div class="form-control">
+                <label for="product-title" class="label">
+                    <span class="label-text font-semibold text-gray-700">عنوان محصول</span>
+                </label>
+                <input id="product-title" type="text" name="title"
+                       class="input input-bordered w-full rounded-xl border-gray-200 bg-gray-50 focus:border-[#173d52] focus:outline-none"
+                       value="{{ product.title }}">
+            </div>
+
+            <div class="form-control">
+                <label for="product-slug" class="label">
+                    <span class="label-text font-semibold text-gray-700">نامک (Slug)</span>
+                </label>
+                <input id="product-slug" type="text" name="slug"
+                       class="input input-bordered w-full rounded-xl border-gray-200 bg-gray-50 focus:border-[#173d52] focus:outline-none"
+                       value="{{ product.slug }}">
+            </div>
+
+            <div class="form-control">
+                <label for="product-category" class="label">
+                    <span class="label-text font-semibold text-gray-700">دسته‌بندی</span>
+                </label>
+                <select id="product-category" name="category"
+                        class="select select-bordered w-full rounded-xl border-gray-200 bg-gray-50 focus:border-[#173d52] focus:outline-none">
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if product.category.id == cat.id %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-control">
+                <label for="product-price" class="label">
+                    <span class="label-text font-semibold text-gray-700">قیمت (تومان)</span>
+                </label>
+                <input id="product-price" type="text" name="price"
+                       class="input input-bordered w-full rounded-xl border-gray-200 bg-gray-50 focus:border-[#173d52] focus:outline-none"
+                       value="{{ product.price }}">
+            </div>
+
+        </div>
+
+        <div class="divider my-1"></div>
+
+        <div class="form-control">
+            <label for="product-features" class="label">
+                <span class="label-text font-semibold text-gray-700">ویژگی‌های محصول</span>
+            </label>
+            <textarea id="product-features" name="features"
+                      class="textarea textarea-bordered min-h-24 w-full rounded-xl border-gray-200 bg-gray-50 leading-7 focus:border-[#173d52] focus:outline-none"
+                      rows="2">{{ product.features }}</textarea>
+            <label class="label">
+                <span class="label-text-alt text-xs text-gray-400">ویژگی‌ها را با علامت | جدا کنید (حداکثر ۹ عدد).</span>
+            </label>
+        </div>
+
+        <div class="form-control">
+            <label for="product-description" class="label">
+                <span class="label-text font-semibold text-gray-700">توضیحات</span>
+            </label>
+            <textarea id="product-description" name="description"
+                      class="textarea textarea-bordered min-h-36 w-full rounded-xl border-gray-200 bg-gray-50 leading-8 focus:border-[#173d52] focus:outline-none"
+                      rows="5">{{ product.description }}</textarea>
+        </div>
+
+        <div class="divider my-1"></div>
+
+        <div class="rounded-xl border border-orange-100 bg-orange-50/60 p-4">
+            <div class="flex items-center justify-between gap-4">
+                <div>
+                    <p class="font-semibold text-gray-800">محصول ویژه</p>
+                    <p class="mt-1 text-xs leading-6 text-gray-500">مشخص می‌کند این محصول به‌عنوان محصول ویژه نمایش داده شود یا خیر.</p>
+                </div>
+
+                <input type="checkbox" name="special"
+                       class="toggle toggle-primary shrink-0"
+                       {% if product.special %}checked{% endif %}
+                       aria-label="محصول ویژه">
+            </div>
+        </div>
+
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-semibold text-gray-700">تصویر محصول</span>
+            </label>
+
+            <div class="flex flex-col gap-5 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:flex-row sm:items-center">
+
+                {% if product.image %}
+                <div class="shrink-0">
+                    <img src="{{ product.image.url }}"
+                         alt="{{ product.title }}"
+                         class="h-28 w-28 rounded-xl border border-gray-200 bg-white object-cover shadow-sm">
+                    <p class="mt-2 text-center text-xs text-gray-400">تصویر فعلی</p>
+                </div>
+                {% endif %}
+
+                <div class="min-w-0 flex-1">
+                    <label for="product-image" class="mb-2 block text-sm font-semibold text-gray-700">
+                        انتخاب تصویر جدید
+                    </label>
+                    <input id="product-image" type="file" name="image"
+                           accept="image/*"
+                           class="file-input file-input-bordered w-full border-gray-200 bg-white">
+                    <p class="mt-3 text-xs leading-6 text-gray-400">
+                        در صورت عدم انتخاب تصویر جدید، تصویر فعلی محصول تغییر نمی‌کند.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
     </div>
 
-    <!-- دسته‌بندی -->
-    <div class="form-control">
-      <label class="label"><span class="label-text">دسته‌بندی</span></label>
-      <select name="category" class="select select-bordered w-full">
-        {% for cat in categories %}
-          <option value="{{ cat.id }}" {% if product.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
-        {% endfor %}
-      </select>
-    </div>
+    <div class="flex flex-col-reverse gap-3 border-t border-gray-100 bg-gray-50/70 px-5 py-5 sm:flex-row sm:items-center sm:justify-end sm:px-7">
+        <a href="{% url 'dashboard_products' %}"
+           class="btn border-gray-200 bg-white text-gray-600 hover:bg-gray-100">
+            انصراف
+        </a>
 
-    <!-- قیمت -->
-    <div class="form-control">
-      <label class="label"><span class="label-text">قیمت (تومان)</span></label>
-      <input type="text" name="price" class="input input-bordered w-full" value="{{ product.price }}">
+        <button type="submit"
+                class="btn border-0 bg-[#e66700] px-8 text-white shadow-sm hover:bg-[#cf5c00]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+                <path d="M17 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4ZM12 19a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm3-11H5V5h10v3Z"/>
+            </svg>
+            ذخیره تغییرات
+        </button>
     </div>
-
-    <!-- ویژگی‌ها -->
-    <div class="form-control">
-      <label class="label"><span class="label-text">ویژگی‌ها</span></label>
-      <textarea name="features" class="textarea textarea-bordered w-full" rows="2">{{ product.features }}</textarea>
-      <label class="label"><span class="label-text-alt">ویژگی‌ها را با «|» جدا کنید (حداکثر ۹ عدد).</span></label>
-    </div>
-
-    <!-- توضیحات -->
-    <div class="form-control">
-      <label class="label"><span class="label-text">توضیحات</span></label>
-      <textarea name="description" class="textarea textarea-bordered w-full" rows="5">{{ product.description }}</textarea>
-    </div>
-
-    <!-- ویژه -->
-    <div class="form-control">
-      <label class="cursor-pointer label">
-        <span class="label-text">محصول ویژه</span> 
-        <input type="checkbox" name="special" class="checkbox checkbox-primary" {% if product.special %}checked{% endif %}>
-      </label>
-    </div>
-
-    <!-- تصویر فعلی و جدید -->
-    <div class="form-control">
-      <label class="label"><span class="label-text">تصویر محصول</span></label>
-      <div class="flex items-center gap-4">
-        <img src="{{ product.image.url }}" alt="{{ product.title }}" class="w-24 h-24 object-cover rounded-lg border">
-        <input type="file" name="image" class="file-input file-input-bordered w-full max-w-xs">
-      </div>
-    </div>
-
-    <div class="flex justify-end mt-6 gap-4">
-      <a href="{% url 'dashboard_products' %}" class="btn">بازگشت</a>
-      <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
-    </div>
-  </form>
-</div>
+</form>
 
 {% endblock %}

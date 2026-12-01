@@ -128,10 +128,49 @@ class AgencyRequest(models.Model):
     full_name = models.CharField(max_length=100, verbose_name="نام و نام خانوادگی")
     phone = models.CharField(max_length=15, verbose_name="شماره تماس")
     city = models.CharField(max_length=50, verbose_name="شهر")
+    contacted = models.BooleanField(default=False, verbose_name="تماس گرفته شده")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ارسال")
 
     def __str__(self):
         return f"{self.full_name} - {self.city}"
+
+class PageView(models.Model):
+    class PageType(models.TextChoices):
+        GENERAL = "general", "سایر صفحات"
+        PRODUCTS = "products", "محصولات"
+        ARTICLES = "articles", "مقالات"
+
+    page_type = models.CharField(
+        max_length=20,
+        choices=PageType.choices,
+        verbose_name="نوع صفحه",
+        db_index=True,
+    )
+
+    path = models.CharField(
+        max_length=500,
+        verbose_name="آدرس صفحه",
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="تاریخ بازدید",
+        db_index=True,
+    )
+
+    class Meta:
+        verbose_name = "بازدید صفحه"
+        verbose_name_plural = "بازدیدهای صفحات"
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["page_type", "created_at"],
+                name="pv_type_created_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_page_type_display()} - {self.created_at}"
 
 
 def agency_request_view(request):

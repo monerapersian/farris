@@ -1,84 +1,167 @@
 {% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}مدیریت مقالات{% endblock %}
+
 {% block content %}
 
-<div class="flex justify-between items-center mb-6">
-  <h2 class="flex gap-2 text-2xl font-bold">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M2 4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4ZM4 5V19H20V5H4ZM6 7H12V13H6V7ZM8 9V11H10V9H8ZM14 9H18V7H14V9ZM18 13H14V11H18V13ZM6 15V17L18 17V15L6 15Z"></path></svg>
-   مقالات
-  </h2>
-  <a href="{% url 'dashboard_article_add' %}" class="btn bg-[#e66700] text-[#fff]">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 1V4H1V6H4V9H6V6H9V4H6V1H4ZM3 20.0066V11H5V19H13V14C13 13.45 13.45 13 14 13L19 12.999V5H11V3H20.0066C20.5552 3 21 3.45576 21 4.00247V15L15 20.996L4.00221 21C3.4487 21 3 20.5551 3 20.0066ZM18.171 14.999L15 15V18.169L18.171 14.999Z"></path></svg>
-   افزودن مقاله
-  </a>
-</div>
+<div class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173d52]/10 text-[#173d52]">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="25" height="25" fill="currentColor">
+                <path d="M2 4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4ZM4 5V19H20V5H4ZM6 7H12V13H6V7ZM8 9V11H10V9H8ZM14 9H18V7H14V9ZM18 13H14V11H18V13ZM6 15V17L18 17V15L6 15Z"/>
+            </svg>
+        </div>
 
-<div class="overflow-x-auto bg-base-100 shadow rounded-xl">
-  <table class="table">
-    <thead>
-      <tr>
-        <th>ردیف</th>
-        <th>عنوان</th>
-        <th>ویژه</th>
-        <!-- <th>تاریخ ایجاد</th> -->
-        <th>عملیات</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for article in page_obj %}
-      <tr>
-        <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
-        <td class="whitespace-nowrap">{{ article.title }}</td>
-        <td>{% if article.special %}✅{% else %}❌{% endif %}</td>
-        <!-- <td>{{ article.created_at|date:"Y/m/d H:i" }}</td> -->
-        <td class="flex gap-2">
-          <a href="{% url 'dashboard_article_edit' article.id %}" class="btn btn-sm btn-warning">ویرایش</a>
-          <button onclick="openDeleteArticleModal('{{ article.id }}', '{{ article.title }}')" class="btn btn-sm btn-error">حذف</button>
-        </td>
-      </tr>
-      {% empty %}
-      <tr>
-        <td colspan="4" class="text-center text-gray-500">هیچ مقاله‌ای ثبت نشده است.</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
-
-<!-- Pagination -->
-<div class="mt-4">
-  {% include "dashboard/partials/pagination.html" with page_obj=page_obj %}
-</div>
-
-<!-- Modal حذف مقاله -->
-<dialog id="deleteArticleModal" class="modal">
-  <div class="modal-box">
-    <h3 class="font-bold text-lg text-error">⚠️ تأیید حذف</h3>
-    <p class="py-4" id="deleteArticleMessage">آیا از حذف این مقاله مطمئن هستید؟</p>
-
-    <div class="modal-action">
-      <form method="post" id="deleteArticleForm">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-error">بله، حذف شود</button>
-      </form>
-      <button type="button" class="btn" onclick="closeDeleteArticleModal()">انصراف</button>
+        <div>
+            <h1 class="text-2xl font-extrabold text-[#173d52]">مدیریت مقالات</h1>
+            <p class="mt-1 text-sm text-gray-500">مقالات سایت را مشاهده و مدیریت کنید.</p>
+        </div>
     </div>
-  </div>
+
+    <a href="{% url 'dashboard_article_add' %}"
+       class="btn border-0 bg-[#e66700] text-white shadow-sm hover:bg-[#cf5c00]">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M4 1V4H1V6H4V9H6V6H9V4H6V1H4ZM3 20.0066V11H5V19H13V14C13 13.45 13.45 13 14 13L19 12.999V5H11V3H20.0066C20.5552 3 21 3.45576 21 4.00247V15L15 20.996L4.00221 21C3.4487 21 3 20.5551 3 20.0066ZM18.171 14.999L15 15V18.169L18.171 14.999Z"/>
+        </svg>
+        افزودن مقاله
+    </a>
+</div>
+
+<div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+    <div class="border-b border-gray-100 px-5 py-4 sm:px-6">
+        <h2 class="font-bold text-[#173d52]">فهرست مقالات</h2>
+        <p class="mt-1 text-xs text-gray-400">لیست مقالات ثبت‌شده در سایت</p>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="table w-full">
+            <thead>
+                <tr class="bg-gray-50 text-gray-600">
+                    <th class="whitespace-nowrap text-center">ردیف</th>
+                    <th class="whitespace-nowrap">عنوان مقاله</th>
+                    <th class="whitespace-nowrap text-center">وضعیت ویژه</th>
+                    <th class="whitespace-nowrap text-center">عملیات</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for article in page_obj %}
+                <tr class="border-b border-gray-100 transition-colors hover:bg-gray-50/80">
+                    <td class="text-center font-medium text-gray-500">
+                        {{ forloop.counter0|add:page_obj.start_index }}
+                    </td>
+
+                    <td class="min-w-[220px] font-semibold text-gray-700">
+                        {{ article.title }}
+                    </td>
+
+                    <td class="text-center">
+                        {% if article.special %}
+                            <span class="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                                    <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                                </svg>
+                                ویژه
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-500">
+                                عادی
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="flex items-center justify-center gap-2">
+                            <a href="{% url 'dashboard_article_edit' article.id %}"
+                               class="btn btn-sm border-0 bg-amber-50 text-amber-700 hover:bg-amber-100">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/>
+                                </svg>
+                                ویرایش
+                            </a>
+
+                            <button type="button"
+                                    onclick="openDeleteArticleModal('{{ article.id }}', '{{ article.title|escapejs }}')"
+                                    class="btn btn-sm border-0 bg-red-50 text-red-600 hover:bg-red-100">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                    <path d="M16 9v10H8V9h8m-1.5-6h-5l-1 1H5v2h14V4h-3.5l-1-1ZM18 7H6v12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7Z"/>
+                                </svg>
+                                حذف
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="py-16 text-center">
+                        <div class="flex flex-col items-center gap-3 text-gray-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="42" height="42" fill="currentColor" class="opacity-40">
+                                <path d="M2 4C2 3.44772 2.44772 3 3 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4ZM4 5V19H20V5H4Z"/>
+                            </svg>
+                            <span class="font-medium">هیچ مقاله‌ای ثبت نشده است.</span>
+                            <a href="{% url 'dashboard_article_add' %}" class="text-sm font-semibold text-[#e66700] hover:underline">
+                                افزودن اولین مقاله
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-5">
+    {% include "dashboard/partials/pagination.html" with page_obj=page_obj %}
+</div>
+
+<dialog id="deleteArticleModal" class="modal">
+    <div class="modal-box max-w-md rounded-2xl p-6">
+        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-600">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="25" height="25" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"/>
+            </svg>
+        </div>
+
+        <h3 class="text-lg font-extrabold text-gray-800">تأیید حذف مقاله</h3>
+
+        <p class="py-4 text-sm leading-7 text-gray-500" id="deleteArticleMessage">
+            آیا از حذف این مقاله مطمئن هستید؟
+        </p>
+
+        <div class="modal-action mt-2">
+            <form method="post" id="deleteArticleForm">
+                {% csrf_token %}
+                <button type="submit" class="btn border-0 bg-red-600 text-white hover:bg-red-700">
+                    بله، حذف شود
+                </button>
+            </form>
+
+            <button type="button"
+                    class="btn border-gray-200 bg-white text-gray-600 hover:bg-gray-100"
+                    onclick="closeDeleteArticleModal()">
+                انصراف
+            </button>
+        </div>
+    </div>
 </dialog>
 
 <script>
-  function openDeleteArticleModal(id, title) {
-    const modal = document.getElementById("deleteArticleModal");
-    const form = document.getElementById("deleteArticleForm");
-    const msg = document.getElementById("deleteArticleMessage");
+    function openDeleteArticleModal(id, title) {
+        const modal = document.getElementById("deleteArticleModal");
+        const form = document.getElementById("deleteArticleForm");
+        const msg = document.getElementById("deleteArticleMessage");
 
-    msg.innerHTML = `شما در حال حذف مقاله <b class="text-error">«${title}»</b> هستید. آیا مطمئن هستید؟`;
-    form.action = `/dashboard/articles/delete/${id}/`;
-    modal.showModal();
-  }
+        msg.textContent = `شما در حال حذف مقاله «${title}» هستید. آیا مطمئن هستید؟`;
+        form.action = `/dashboard/articles/delete/${id}/`;
 
-  function closeDeleteArticleModal() {
-    document.getElementById("deleteArticleModal").close();
-  }
+        modal.showModal();
+    }
+
+    function closeDeleteArticleModal() {
+        document.getElementById("deleteArticleModal").close();
+    }
 </script>
 
 {% endblock %}
