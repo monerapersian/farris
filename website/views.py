@@ -336,7 +336,7 @@ def payment_failed(request, tracking_code=None):
 
 def zarinpal_payment(request, order_id):
     order = Order.objects.get(id=order_id)
-    callback_url = request.build_absolute_uri(f"/payment/verify/{order.id}/")
+    callback_url = f"https://farris.ir/payment/verify/{order.id}/"
 
     data = {
         "merchant_id": MERCHANT_ID,
