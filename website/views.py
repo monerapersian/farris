@@ -27,7 +27,7 @@ from datetime import datetime, timedelta
 # ZARINPAL_VERIFY_URL = "https://sandbox.zarinpal.com/pg/v4/payment/verify.json"
 MERCHANT_ID = "8192cbc6-b8c0-4e14-acbf-474e7d9b1dcb"
 ZARINPAL_REQUEST_URL = "https://api.zarinpal.com/pg/v4/payment/request.json"
-ZARINPAL_START_URL = "https://payment.zarinpal.com/pg/StartPay/{authority}"
+ZARINPAL_START_URL = "https://payment.zarinpal.com/pg/StartPay/"
 ZARINPAL_VERIFY_URL = "https://api.zarinpal.com/pg/v4/payment/verify.json"
 
 
